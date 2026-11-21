@@ -153,14 +153,17 @@
 | | i2v | r2v |
 |---|---|---|
 | 开场构图 | **钉死**首帧（构图/姿态/光位） | 模型自组开场，参考只引导 |
-| 身份锁定 | 单图（首帧兼身份） | **多参考**：脸板+造型板+场景，跨镜更稳 |
+| **身份强度** | **强**：`first_frame` 硬锚定第 0 帧（实测余弦 0.89） | **弱**：节点**没有帧锚点**，只靠参考条件（带音频时可掉到 0.03–0.09） |
 | 参考音频 | ❌（只有 first_frame） | ✅ `ref_audios`：锁音色 / **给定音频对口型** |
 | 参考视频 | ❌ | ✅（运动迁移/换脸 guide） |
 | 台词 `<d>`+`(S1)`+闭嘴锁 | ✅ | ✅ |
-| 适合 | 已有设计好的起始帧、Hub 锚点续接、动作接动作 | 跨镜锁脸锁音色、克隆+对口型、不需精确开场 |
+| 适合 | **锁脸**、已有起始帧、Hub 锚点续接、动作接动作 | 多主体/场景/动作参考、克隆+对口型、不需精确开场 |
+
+⚠️ **别把 r2v 当锁脸工具**：它没有帧锚点，天生弱于 i2v；"换人"是它的已知失败模式，尤其**带音频**时。主对话/特写要锁脸就走 i2v（关键帧 → 首帧锚定）。根因与四种修法见 `h3-tuning.md` §8。
 
 - **克隆+对口型必须 r2v**（i2v 接不了参考音频）；U11 就是 r2v。
-- **原生情绪口播**两者皆可；要跨镜保脸/保音色就用 r2v 加脸板/音色 clip。
+- **原生情绪口播**两者皆可，但**要锁脸就用 i2v**；r2v 只在"多参考 + 不要求精确锁脸"时用。
+- r2v 用参考图的两条铁律：**身份只给一张图**（其余图只借构图/场景），且**别把带人的图都写成 subject**——否则模型会照那些人画（HF #60）。
 - 步数：有台词 8 步。i2v 用 `fl2v_turbo_8step`；r2v 用 `ref2v_turbo_8step_768p`（lightx2v 有）。
 - **坑**：r2v 的 `ref_audios` 携带**完整音频 latent（含内容）**，可能泄漏参考录音自己的词（`native-dialogue.md` §5）。对口型时这正是想要的；只锁音色时用短而干净的音色 clip，情绪仍靠表演短语。
 - **坑**：`h3_generate` 插件不暴露 ref_audios/ref_video；**直连 API（comfy.py + r2v 工作流）才有**。文档里"本插件不支持参考音频"仅指插件。
@@ -174,7 +177,7 @@
 首帧是硬约束，提示词**只写运动与表演**，不重述画面：
 
 ```text
-integrated_multimodal_description: [Shot 1] 2D hand-drawn anime, cel shading, clean line art, not live-action. Keep the face, hair, outfit and background of <Picture 1> unchanged. The camera pushes in with small amplitude at slow speed as his eyes narrow and his jaw tightens; he says in a low, tense young male voice: <d>[Chinese] 这雨……不对劲。</d> Rain streaks past the frame. Only he moves his lips.
+integrated_multimodal_description: [Shot 1] 2D hand-drawn anime, cel shading, clean line art, not live-action. Keep the face, hair, outfit and background of <Picture 1> unchanged. The camera pushes in with small amplitude at slow speed as his eyes narrow and his jaw tightens; he says in a low, tense young male voice: <d>[Chinese] 这雨，不对劲。</d> Rain streaks past the frame. Only he moves his lips.
 
 overall_soundscape: Rain on concrete, a low distant thunder, fabric shifting.
 
@@ -198,7 +201,7 @@ summary: [reference generation] In the rainy alley, the man looks up and says th
 
 retention_analysis: <Subject 1> (appears in [Shot 1]): fully_preserved - face, glasses and hoodie identical to <Picture 1>/<Picture 2>; expression follows this shot. <Picture 3> ([Shot 1] scene): partially_preserved - alley layout and night light kept.
 
-detailed_description: [Shot 1] 2D hand-drawn anime, cel shading, clean line art, not live-action. A medium shot of <Subject 1> in <Picture 3>, rain on his face; he looks up and says in a low, tense young male voice: <d>[Chinese] 这雨……不对劲。</d> Only he moves his lips. The camera holds on a tripod and does not move.
+detailed_description: [Shot 1] 2D hand-drawn anime, cel shading, clean line art, not live-action. A medium shot of <Subject 1> in <Picture 3>, rain on his face; he looks up and says in a low, tense young male voice: <d>[Chinese] 这雨，不对劲。</d> Only he moves his lips. The camera holds on a tripod and does not move.
 
 overall_soundscape: Rain on concrete, a low distant thunder, fabric shifting.
 
