@@ -7,13 +7,13 @@
 # ── Versioning contract ─────────────────────────────────────────────────────
 # The dsh version in `.env.example`'s DSH_VERSION drives everything:
 #
-#   image tag   ghcr.io/<owner>/<repo>:<dsh version>   e.g. :0.2.2-rc.5
-#   git tag     v<dsh version>                          e.g. v0.2.2-rc.5
+#   image tag   ghcr.io/<owner>/<repo>:<dsh version>   e.g. :0.3.0-rc.1
+#   git tag     v<dsh version>                          e.g. v0.3.0-rc.1
 #   release     titled "dsh <dsh version>"
 #
 # So a dsh release and its matching image share one number: when dsh publishes
-# 0.2.2-rc.5, this repository's release is v0.2.2-rc.5 and the image is
-# :0.2.2-rc.5. Nothing invents a version the repository does not pin.
+# 0.3.0-rc.1, this repository's release is v0.3.0-rc.1 and the image is
+# :0.3.0-rc.1. Nothing invents a version the repository does not pin.
 #
 # `latest` is NOT unconditional. It moves only when the version being built is
 # the highest one this repository has ever tagged — republishing an older
@@ -414,7 +414,7 @@ jobs:
             echo
             echo '### What is inside'
             echo
-            echo "- dsh \`${VERSION}\` on Node 24 (upstream requires >= 24.9.0 since 0.2.2)"
+            echo "- dsh \`${VERSION}\` on Node 24 (upstream requires >= 24.22.3 since 0.3.0-rc.1)"
             echo '- `python:3.11-slim-bookworm` base (glibc, which node-pty needs)'
             echo '- Caddy TLS front, Landlock sandbox, three bundled plugins'
             echo '- build-time gates: Node floor, install-tree assertion, settings-patch check, `--dump-config`, 60s boot smoke'
